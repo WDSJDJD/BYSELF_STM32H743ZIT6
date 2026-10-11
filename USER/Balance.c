@@ -31,6 +31,10 @@ static float pos_R = 0.0f;
 volatile float bal_avg_speed    = 0.0f;    /* 平均速度 m/s */
 volatile float bal_correction   = 0.0f;    /* 速度环输出的倾角修正量 */
 
+/* ================= 当前平衡模式 ================= */
+/* 上电默认位置保持模式；切换后摔倒自动重启不会改变当前模式 */
+static volatile Balance_Mode_t bal_mode = BAL_MODE_FREE;
+
 /* =============================================================
  * 初始化：只调一次
  * ============================================================= */
@@ -41,12 +45,12 @@ void Balance_Init(void)
              BAL_ANGLE_KP, BAL_ANGLE_KI, 0.0f,
              BAL_OUT_MIN, BAL_OUT_MAX);
 
-    /* 速度环：输出是"倾角修正量" */
+    /* 速度环：输出是“倾角修正量” */
     PID_Init(&speed_pid,
              BAL_SPEED_KP, BAL_SPEED_KI, BAL_SPEED_KD,
              BAL_ANGLE_TARGET_MIN, BAL_ANGLE_TARGET_MAX);
 
-    /* 位置环：输出是"速度目标" */
+    /* 位置环：输出是“速度目标” */
     PID_Init(&pos_pid,
              BAL_POS_KP, BAL_POS_KI, BAL_POS_KD,
              BAL_POS_OUT_MIN, BAL_POS_OUT_MAX);
@@ -86,12 +90,56 @@ void Balance_Stop(void)
 }
 
 /* =============================================================
+ * 模式切换接口
+ *
+ * BAL_MODE_POS_HOLD : 原三环模式，位置环目标 0，会回原点
+ * BAL_MODE_FREE     : 自由平衡模式，位置环不参与，速度目标 0
+ * ============================================================= */
+void Balance_SetMode(Balance_Mode_t mode)
+{
+    if (mode == bal_mode) {
+        return;
+    }
+
+    bal_mode = mode;
+
+    /* 切换瞬间清外环/中环积分，避免目标突变造成冲击 */
+    PID_Reset(&pos_pid);
+    PID_Reset(&speed_pid);
+
+    bal_v_target = 0.0f;
+
+    if (mode == BAL_MODE_FREE)
+    {
+        /* 自由平衡：速度环目标固定为 0，不回原点 */
+        bal_v_target = 0.0f;
+    }
+    else
+    {
+        /* 切回位置保持模式。
+         * 默认：回到切换前的原点，所以不清 pos_L / pos_R。
+         *
+         * 如果你希望“切回位置保持时，把当前位置当作新原点”，
+         * 把下面三行取消注释即可：
+         */
+         pos_L   = 0.0f;
+         pos_R   = 0.0f;
+         bal_pos = 0.0f;
+    }
+}
+
+Balance_Mode_t Balance_GetMode(void)
+{
+    return bal_mode;
+}
+
+/* =============================================================
  * 位置环（外环）—— 每 20ms
  *
  * 1. 累积位置（带死区，抑制静止噪声）
  * 2. 位置 PID：目标是回到原点
  * 3. 抗积分饱和：输出饱和时清积分
- * 4. 输出作为速度环的"速度目标"
+ * 4. 输出作为速度环的“速度目标”
  * ============================================================= */
 static void Balance_PosLoop(float dt)
 {
@@ -137,7 +185,7 @@ static void Balance_PosLoop(float dt)
  * 速度环（中环）—— 每 20ms
  *
  * 目标速度来自位置环输出，反馈实际平均速度
- * 输出是"倾角修正量"，叠加机械中值后给角度环
+ * 输出是“倾角修正量”，叠加机械中值后给角度环
  * ============================================================= */
 static void Balance_SpeedLoop(float dt)
 {
@@ -233,10 +281,20 @@ void Balance_Update(void)
         return;
     }
 
-    /* 位置环：每 20ms */
-    if ((bal_tick_cnt % BAL_POS_LOOP_MS) == 0)
+    /* 位置环：每 20ms
+     * 只有位置保持模式才运行位置环。
+     * 自由平衡模式下位置环旁路，速度目标固定 0。
+     */
+    if (bal_mode == BAL_MODE_POS_HOLD)
     {
-        Balance_PosLoop((float)BAL_POS_LOOP_MS * 0.001f);
+        if ((bal_tick_cnt % BAL_POS_LOOP_MS) == 0)
+        {
+            Balance_PosLoop((float)BAL_POS_LOOP_MS * 0.001f);
+        }
+    }
+    else /* BAL_MODE_FREE */
+    {
+        bal_v_target = 0.0f;
     }
 
     /* 速度环：每 20ms */

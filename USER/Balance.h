@@ -9,7 +9,7 @@
 /* ================= 角度环（内环，200Hz） ================= */
 #define BAL_ANGLE_KP       220.0f      /* 角度环比例：主参数 */
 #define BAL_ANGLE_KI       0.0f        /* 角度环积分：保持 0 */
-#define BAL_ANGLE_KD_GAIN  10.0f        /* ★ 关键修改：gy 已实时，从 35 降到 2.0
+#define BAL_ANGLE_KD_GAIN  10.0f       /* ★ 关键修改：gy 已实时，从 35 降到 2.0
                                         *   调试建议：从 0 开始逐次 +0.5
                                         *   直到摇摆消失（一般 1.5 ~ 3.0） */
 
@@ -20,7 +20,7 @@
 
 /* ================= 位置环（外环，50Hz） ================= */
 #define BAL_POS_KP         2.0f        /* ★ 1.5 → 0.8，降低刚度，减少漂移 */
-#define BAL_POS_KI         0.00f        /* ★ 0.05 → 0，先关掉积分，避免低频漂移 */
+#define BAL_POS_KI         0.00f       /* ★ 0.05 → 0，先关掉积分，避免低频漂移 */
 #define BAL_POS_KD         0.0f        /* ★ 0.1 → 0，位置信号含噪声，微分无益 */
 #define BAL_POS_OUT_MAX    0.8f        /* 速度目标上限 m/s（防猛冲） */
 #define BAL_POS_OUT_MIN   -0.8f
@@ -49,8 +49,15 @@
 
 /* ================= 位置累积死区（m/s） ================= */
 /* ★ 0.002 → 0.01：编码器噪声在 20ms 采样后仍残留，
- *   死区过小会让位置环一直"追噪声"导致漂移 */
+ *   死区过小会让位置环一直“追噪声”导致漂移 */
 #define BAL_SPD_DEADBAND    0.01f
+
+/* ================= 平衡车模式 ================= */
+typedef enum
+{
+    BAL_MODE_POS_HOLD = 0,   /* 原位置平衡：位置保持，回原点 */
+    BAL_MODE_FREE     = 1    /* 新位置平衡：自由平衡，不回原点，只维持平衡 */
+} Balance_Mode_t;
 
 /* ================= PID 实例 ================= */
 extern PID_t angle_pid;     /* 角度环（内环） */
@@ -70,5 +77,9 @@ extern volatile float bal_correction;
 void Balance_Init(void);
 void Balance_Update(void);
 void Balance_Stop(void);
+
+/* 模式切换接口 */
+void Balance_SetMode(Balance_Mode_t mode);
+Balance_Mode_t Balance_GetMode(void);
 
 #endif

@@ -1256,7 +1256,7 @@ I (..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_uart.h)(0x69C91AA1)
 I (..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_uart_ex.h)(0x69C91AA1)
 I (..\Core\Inc\spi.h)(0x6AAD7EB5)
 F (..\USER\icm20602.h)(0x6AC79304)()
-F (..\USER\MG513.c)(0x6AC7A61F)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-gdwarf-4 -O3 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -I ../Core/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32H7xx/Include -I ../Drivers/CMSIS/Include -I ../USER-I./RTE/_BYSELF_STM32H743ZIT6-ID:/Keil_v5/packs/ARM/CMSIS/5.9.0/CMSIS/Core/Include-D__UVISION_VERSION="539" -D_RTE_ -DSTM32H743xx -D_RTE_ -DUSE_PWR_LDO_SUPPLY -DUSE_HAL_DRIVER -DSTM32H743xx-o byself_stm32h743zit6/mg513.o -MD)
+F (..\USER\MG513.c)(0x6ACB63FC)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-gdwarf-4 -O3 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -I ../Core/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32H7xx/Include -I ../Drivers/CMSIS/Include -I ../USER-I./RTE/_BYSELF_STM32H743ZIT6-ID:/Keil_v5/packs/ARM/CMSIS/5.9.0/CMSIS/Core/Include-D__UVISION_VERSION="539" -D_RTE_ -DSTM32H743xx -D_RTE_ -DUSE_PWR_LDO_SUPPLY -DUSE_HAL_DRIVER -DSTM32H743xx-o byself_stm32h743zit6/mg513.o -MD)
 I (..\Core\Inc\main.hU.\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal.h)(0x00000000)
 I (..\Core\Inc\stm32h7xx_hal_conf.h)(0x6AAEA671)
 I (..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_rcc.h)(0x69C91AA1)
@@ -1296,7 +1296,7 @@ I (..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_tim_ex.h)(0x69C91AA1)
 I (..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_uart.h)(0x69C91AA1)
 I (..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_uart_ex.h)(0x69C91AA1)
 I (D:\Keil_v5\ARM\ARMCLANG\include\stdlib.h2\Core\Inc\tim.h)(0x00000000)
-F (..\USER\MG513.h)(0x6ABCE3C2)()
+F (..\USER\MG513.h)(0x6ACB63FC)()
 F (..\USER\MG513_Encoder.c)(0x6AC78EEF)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-gdwarf-4 -O3 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -I ../Core/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32H7xx/Include -I ../Drivers/CMSIS/Include -I ../USER-I./RTE/_BYSELF_STM32H743ZIT6-ID:/Keil_v5/packs/ARM/CMSIS/5.9.0/CMSIS/Core/Include-D__UVISION_VERSION="539" -D_RTE_ -DSTM32H743xx -D_RTE_ -DUSE_PWR_LDO_SUPPLY -DUSE_HAL_DRIVER -DSTM32H743xx-o byself_stm32h743zit6/mg513_encoder.o -MD)
 I (..\USER\MG513_Encoder.h)(0x6AC78EEF)
 I (..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal.h)(0x69C91AA1)
@@ -1422,7 +1422,7 @@ I (..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_uart.h)(0x69C91AA1)
 I (..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_uart_ex.h)(0x69C91AA1)
 I (..\Core\Inc\usart.h)(0x6AAEA670)
 F (..\USER\selfUART.h)(0x6AAD5CBE)()
-F (..\USER\Balance.c)(0x6AC87B59)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-gdwarf-4 -O3 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -I ../Core/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32H7xx/Include -I ../Drivers/CMSIS/Include -I ../USER-I./RTE/_BYSELF_STM32H743ZIT6-ID:/Keil_v5/packs/ARM/CMSIS/5.9.0/CMSIS/Core/Include-D__UVISION_VERSION="539" -D_RTE_ -DSTM32H743xx -D_RTE_ -DUSE_PWR_LDO_SUPPLY -DUSE_HAL_DRIVER -DSTM32H743xx-o byself_stm32h743zit6/balance.o -MD)
+F (..\USER\Balance.c)(0x6ACB66B7)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-gdwarf-4 -O3 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -Wno-reserved-identifier -I ../Core/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc -I ../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32H7xx/Include -I ../Drivers/CMSIS/Include -I ../USER-I./RTE/_BYSELF_STM32H743ZIT6-ID:/Keil_v5/packs/ARM/CMSIS/5.9.0/CMSIS/Core/Include-D__UVISION_VERSION="539" -D_RTE_ -DSTM32H743xx -D_RTE_ -DUSE_PWR_LDO_SUPPLY -DUSE_HAL_DRIVER -DSTM32H743xx-o byself_stm32h743zit6/balance.o -MD)
 I (..\Core\Inc\main.h..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal.h)(0x00000000)
 I (..\Core\Inc\stm32h7xx_hal_conf.h)(0x6AAEA671)
 I (..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_rcc.h)(0x69C91AA1)
@@ -1463,4 +1463,4 @@ I (..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_uart.h)(0x69C91AA1)
 I (..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_uart_ex.h)(0x69C91AA1)
 I (..\USER\pid.hM.\USER\icm20602.h\.\Core\Inc\spi.hl.\USER\MG513.h)(0x00000000)
 I (..\USER\MG513_Encoder.h)(0x6AC78EEF)
-F (..\USER\Balance.h)(0x6AC88351)()
+F (..\USER\Balance.h)(0x6ACB8073)()
