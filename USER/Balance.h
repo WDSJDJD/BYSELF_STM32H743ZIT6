@@ -91,8 +91,8 @@ void Balance_Stop(void);
  *      3. 速度上限 BAL_REMOTE_VMAX 远低于位置环的 0.8 m/s
  *      4. 摇杆死区，避免手抖导致缓慢蠕动
  */
-#define BAL_REMOTE_VMAX          0.50f   /* 前进/后退速度上限 m/s（位置环上限 0.8）*/
-#define BAL_REMOTE_TURN_MAX      700.0f  /* 转向差速上限（PWM，输出上限 3999）*/
+#define BAL_REMOTE_VMAX          0.70f   /* 前进/后退速度上限 m/s（位置环上限 0.8）*/
+#define BAL_REMOTE_TURN_MAX      350.0f  /* 转向差速上限（PWM，输出上限 3999）*/
 #define BAL_REMOTE_DEADZONE      8       /* 摇杆死区（-100~100 尺度）*/
 #define BAL_REMOTE_TIMEOUT_MS    1000U   /* 断链多久后归零 */
 #define BAL_REMOTE_V_RAMP        0.02f   /* 速度斜坡系数（约 50ms 时间常数）*/
