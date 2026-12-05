@@ -777,6 +777,36 @@
               <FileType>5</FileType>
               <FilePath>..\USER\Balance.h</FilePath>
             </File>
+            <File>
+              <FileName>app_data.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\USER\app_data.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_data.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\USER\app_data.h</FilePath>
+            </File>
+            <File>
+              <FileName>app_llcc68.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\USER\app_llcc68.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_llcc68.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\USER\app_llcc68.h</FilePath>
+            </File>
+            <File>
+              <FileName>app_comms.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\USER\app_comms.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_comms.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\USER\app_comms.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

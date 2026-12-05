@@ -1,0 +1,30 @@
+# ============ Keil MDK 构建输出（不入库）============
+MDK-ARM/*/*.o
+MDK-ARM/*/*.d
+MDK-ARM/*/*.crf
+MDK-ARM/*/*.dep
+MDK-ARM/*/*.lnp
+MDK-ARM/*/*.axf
+MDK-ARM/*/*.hex
+MDK-ARM/*/*.bin
+MDK-ARM/*/*.map
+MDK-ARM/*/*.lst
+MDK-ARM/*/*.htm
+MDK-ARM/*/*.iex
+MDK-ARM/*/*.sct
+MDK-ARM/*/*.__i
+MDK-ARM/*/*.bak
+MDK-ARM/*.uvguix.*
+MDK-ARM/*.uvoptx
+MDK-ARM/JLinkLog.txt
+
+# ============ 编辑器 / 系统 ============
+.vscode/
+Thumbs.db
+Desktop.ini
+
+# ============ 保留 ============
+# USER/     —— 平衡车应用层 + 本项目新增的 app_data/app_llcc68/app_comms
+# Core/     —— CubeMX 生成
+# Drivers/  —— HAL + CMSIS
+# MDK-ARM/*.uvprojx —— Keil 工程文件

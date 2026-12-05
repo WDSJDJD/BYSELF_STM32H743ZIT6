@@ -1,61 +1,126 @@
-#include "Balance.h"
+ï»¿#include "Balance.h"
 #include "icm20602.h"
 #include "MG513.h"
 #include "MG513_Encoder.h"
 #include <math.h>
 
-/* ================= Èı»· PID ================= */
+/* ================= ï¿½ï¿½ï¿½ï¿½ PID ================= */
 PID_t angle_pid;
 PID_t speed_pid;
 PID_t pos_pid;
 
-/* ================= µ÷ÊÔ¹Û²ìÁ¿ ================= */
+/* ================= ï¿½ï¿½ï¿½Ô¹Û²ï¿½ï¿½ï¿½ ================= */
 volatile float bal_pwm_L        = 0.0f;
 volatile float bal_pwm_R        = 0.0f;
 volatile float bal_angle_target = 0.0f;
 volatile float bal_v_target     = 0.0f;
 volatile float bal_pos          = 0.0f;
 
-/* ================= ICM20602 ½ÇËÙ¶È (extern) ================= */
+/* ================= ICM20602 ï¿½ï¿½ï¿½Ù¶ï¿½ (extern) ================= */
 extern volatile float gx, gy, gz;
 
-/* ================= ÄÚ²¿×´Ì¬ ================= */
-static uint16_t bal_tick_cnt = 0;       /* ms ¼ÆÊı£¬·ÖÆµÓÃ */
-static uint8_t  bal_enabled  = 0;       /* 1 = ÕıÔÚÆ½ºâ */
-static uint16_t bal_idle_cnt = 0;       /* ´ı»úÎÈ¶¨¼ÆÊı£¨ms£© */
+/* ================= ï¿½Ú²ï¿½×´Ì¬ ================= */
+static uint16_t bal_tick_cnt = 0;       /* ms ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æµï¿½ï¿½ */
+static uint8_t  bal_enabled  = 0;       /* 1 = ï¿½ï¿½ï¿½ï¿½Æ½ï¿½ï¿½ */
+static uint16_t bal_idle_cnt = 0;       /* ï¿½ï¿½ï¿½ï¿½ï¿½È¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½msï¿½ï¿½ */
 
-/* ÀÛ»ıÎ»ÖÃ£¨±àÂëÆ÷»ı·Ö£©µ¥Î»£ºm */
+/* ï¿½Û»ï¿½Î»ï¿½Ã£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö£ï¿½ï¿½ï¿½Î»ï¿½ï¿½m */
 static float pos_L = 0.0f;
 static float pos_R = 0.0f;
 
-volatile float bal_avg_speed    = 0.0f;    /* Æ½¾ùËÙ¶È m/s */
-volatile float bal_correction   = 0.0f;    /* ËÙ¶È»·Êä³öµÄÇã½ÇĞŞÕıÁ¿ */
+volatile float bal_avg_speed    = 0.0f;    /* Æ½ï¿½ï¿½ï¿½Ù¶ï¿½ m/s */
+volatile float bal_correction   = 0.0f;    /* ï¿½Ù¶È»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
 
-/* ================= µ±Ç°Æ½ºâÄ£Ê½ ================= */
-/* ÉÏµçÄ¬ÈÏÎ»ÖÃ±£³ÖÄ£Ê½£»ÇĞ»»ºóË¤µ¹×Ô¶¯ÖØÆô²»»á¸Ä±äµ±Ç°Ä£Ê½ */
+/* ================= ï¿½ï¿½Ç°Æ½ï¿½ï¿½Ä£Ê½ ================= */
+/* ï¿½Ïµï¿½Ä¬ï¿½ï¿½Î»ï¿½Ã±ï¿½ï¿½ï¿½Ä£Ê½ï¿½ï¿½ï¿½Ğ»ï¿½ï¿½ï¿½Ë¤ï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä±äµ±Ç°Ä£Ê½ */
 static volatile Balance_Mode_t bal_mode = BAL_MODE_FREE;
 
+/* ================= é¥æ§çŠ¶æ€ï¼ˆä¸»å¾ªç¯å†™ï¼ŒTIM6 ä¸­æ–­è¯»ï¼‰================= */
+volatile int16_t  bal_rmt_v      = 0;      /* -100 ~ +100 */
+static volatile int16_t  s_rmt_turn   = 0;      /* -100 ~ +100 */
+volatile float    bal_rmt_vf     = 0.0f;   /* æ–œå¡åçš„é€Ÿåº¦ç›®æ ‡ m/s */
+volatile float    bal_rmt_tf     = 0.0f;   /* æ–œå¡åçš„è½¬å‘é‡ PWM */
+static volatile uint32_t s_rmt_ms     = 0;      /* ä¸Šæ¬¡æ”¶åˆ°æŒ‡ä»¤çš„æ—¶åˆ» */
+static volatile uint8_t  s_rmt_active = 0;      /* é¥æ§æ˜¯å¦åœ¨çº¿ */
+
+void Balance_SetRemote(int16_t v, int16_t turn)
+{
+    int16_t av = (v    < 0) ? (int16_t)(-v)    : v;
+    int16_t at = (turn < 0) ? (int16_t)(-turn) : turn;
+
+    if (v    >  100) { v    =  100; }
+    if (v    < -100) { v    = -100; }
+    if (turn >  100) { turn =  100; }
+    if (turn < -100) { turn = -100; }
+
+    /* æ­»åŒºï¼šæ‘‡æ†å¾®æŠ–ä¸è¿›æ§åˆ¶ */
+    if (av < BAL_REMOTE_DEADZONE) { v    = 0; }
+    if (at < BAL_REMOTE_DEADZONE) { turn = 0; }
+
+#if (BAL_REMOTE_INVERT_V == 1)
+    v = (int16_t)(-v);
+#endif
+#if (BAL_REMOTE_INVERT_TURN == 1)
+    turn = (int16_t)(-turn);
+#endif
+
+    bal_rmt_v      = v;
+    s_rmt_turn   = turn;
+    s_rmt_ms     = HAL_GetTick();
+    s_rmt_active = 1;
+}
+
+void Balance_RemoteRelease(void)
+{
+    s_rmt_active = 0;
+    bal_rmt_v      = 0;
+    s_rmt_turn   = 0;
+}
+
+/**
+  * @brief  é¥æ§æ–œå¡ + æ–­é“¾ä¿æŠ¤ã€‚åœ¨ Balance_Update() é‡Œæ¯ 1ms è°ƒä¸€æ¬¡ã€‚
+  */
+static void Balance_RemoteRamp(void)
+{
+    float v_target;
+    float t_target;
+
+    /* æ–­é“¾ä¿æŠ¤ï¼šè¶…è¿‡ 1 ç§’æ²¡æ–°æŒ‡ä»¤ â†’ ç›®æ ‡å½’é›¶ */
+    if (s_rmt_active && ((HAL_GetTick() - s_rmt_ms) > BAL_REMOTE_TIMEOUT_MS))
+    {
+        Balance_RemoteRelease();
+    }
+
+    /* -100~100 æ˜ å°„åˆ°å·¥ç¨‹é‡ */
+    v_target = ((float)bal_rmt_v    / 100.0f) * BAL_REMOTE_VMAX;
+    t_target = ((float)s_rmt_turn / 100.0f) * BAL_REMOTE_TURN_MAX;
+
+    /* ä¸€é˜¶æ–œå¡ï¼Œé¿å…ç›®æ ‡çªå˜é€ æˆå†²å‡» */
+    bal_rmt_vf += (v_target - bal_rmt_vf) * BAL_REMOTE_V_RAMP;
+    bal_rmt_tf += (t_target - bal_rmt_tf) * BAL_REMOTE_T_RAMP;
+}
+
 /* =============================================================
- * ³õÊ¼»¯£ºÖ»µ÷Ò»´Î
+ * ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½Ö»ï¿½ï¿½Ò»ï¿½ï¿½
  * ============================================================= */
 void Balance_Init(void)
 {
-    /* ½Ç¶È»·£ºÊä³öÖ±½Ó¸ø PWM */
+    /* ï¿½Ç¶È»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö±ï¿½Ó¸ï¿½ PWM */
     PID_Init(&angle_pid,
              BAL_ANGLE_KP, BAL_ANGLE_KI, 0.0f,
              BAL_OUT_MIN, BAL_OUT_MAX);
 
-    /* ËÙ¶È»·£ºÊä³öÊÇ¡°Çã½ÇĞŞÕıÁ¿¡± */
+    /* ï¿½Ù¶È»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
     PID_Init(&speed_pid,
              BAL_SPEED_KP, BAL_SPEED_KI, BAL_SPEED_KD,
              BAL_ANGLE_TARGET_MIN, BAL_ANGLE_TARGET_MAX);
 
-    /* Î»ÖÃ»·£ºÊä³öÊÇ¡°ËÙ¶ÈÄ¿±ê¡± */
+    /* Î»ï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç¡ï¿½ï¿½Ù¶ï¿½Ä¿ï¿½ê¡± */
     PID_Init(&pos_pid,
              BAL_POS_KP, BAL_POS_KI, BAL_POS_KD,
              BAL_POS_OUT_MIN, BAL_POS_OUT_MAX);
 
-    /* Î»ÖÃÀÛ»ıÇåÁã£º°Ñµ±Ç°Î»ÖÃµ±×÷ĞÂÔ­µã */
+    /* Î»ï¿½ï¿½ï¿½Û»ï¿½ï¿½ï¿½ï¿½ã£ºï¿½Ñµï¿½Ç°Î»ï¿½Ãµï¿½ï¿½ï¿½ï¿½ï¿½Ô­ï¿½ï¿½ */
     pos_L   = 0.0f;
     pos_R   = 0.0f;
     bal_pos = 0.0f;
@@ -66,7 +131,7 @@ void Balance_Init(void)
 }
 
 /* =============================================================
- * Í£»ú
+ * Í£ï¿½ï¿½
  * ============================================================= */
 void Balance_Stop(void)
 {
@@ -90,10 +155,10 @@ void Balance_Stop(void)
 }
 
 /* =============================================================
- * Ä£Ê½ÇĞ»»½Ó¿Ú
+ * Ä£Ê½ï¿½Ğ»ï¿½ï¿½Ó¿ï¿½
  *
- * BAL_MODE_POS_HOLD : Ô­Èı»·Ä£Ê½£¬Î»ÖÃ»·Ä¿±ê 0£¬»á»ØÔ­µã
- * BAL_MODE_FREE     : ×ÔÓÉÆ½ºâÄ£Ê½£¬Î»ÖÃ»·²»²ÎÓë£¬ËÙ¶ÈÄ¿±ê 0
+ * BAL_MODE_POS_HOLD : Ô­ï¿½ï¿½ï¿½ï¿½Ä£Ê½ï¿½ï¿½Î»ï¿½Ã»ï¿½Ä¿ï¿½ï¿½ 0ï¿½ï¿½ï¿½ï¿½ï¿½Ô­ï¿½ï¿½
+ * BAL_MODE_FREE     : ï¿½ï¿½ï¿½ï¿½Æ½ï¿½ï¿½Ä£Ê½ï¿½ï¿½Î»ï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ë£¬ï¿½Ù¶ï¿½Ä¿ï¿½ï¿½ 0
  * ============================================================= */
 void Balance_SetMode(Balance_Mode_t mode)
 {
@@ -103,7 +168,7 @@ void Balance_SetMode(Balance_Mode_t mode)
 
     bal_mode = mode;
 
-    /* ÇĞ»»Ë²¼äÇåÍâ»·/ÖĞ»·»ı·Ö£¬±ÜÃâÄ¿±êÍ»±äÔì³É³å»÷ */
+    /* ï¿½Ğ»ï¿½Ë²ï¿½ï¿½ï¿½ï¿½ï¿½â»·/ï¿½Ğ»ï¿½ï¿½ï¿½ï¿½Ö£ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿ï¿½ï¿½Í»ï¿½ï¿½ï¿½ï¿½É³ï¿½ï¿½ */
     PID_Reset(&pos_pid);
     PID_Reset(&speed_pid);
 
@@ -111,16 +176,16 @@ void Balance_SetMode(Balance_Mode_t mode)
 
     if (mode == BAL_MODE_FREE)
     {
-        /* ×ÔÓÉÆ½ºâ£ºËÙ¶È»·Ä¿±ê¹Ì¶¨Îª 0£¬²»»ØÔ­µã */
+        /* ï¿½ï¿½ï¿½ï¿½Æ½ï¿½â£ºï¿½Ù¶È»ï¿½Ä¿ï¿½ï¿½Ì¶ï¿½Îª 0ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô­ï¿½ï¿½ */
         bal_v_target = 0.0f;
     }
     else
     {
-        /* ÇĞ»ØÎ»ÖÃ±£³ÖÄ£Ê½¡£
-         * Ä¬ÈÏ£º»Øµ½ÇĞ»»Ç°µÄÔ­µã£¬ËùÒÔ²»Çå pos_L / pos_R¡£
+        /* ï¿½Ğ»ï¿½Î»ï¿½Ã±ï¿½ï¿½ï¿½Ä£Ê½ï¿½ï¿½
+         * Ä¬ï¿½Ï£ï¿½ï¿½Øµï¿½ï¿½Ğ»ï¿½Ç°ï¿½ï¿½Ô­ï¿½ã£¬ï¿½ï¿½ï¿½Ô²ï¿½ï¿½ï¿½ pos_L / pos_Rï¿½ï¿½
          *
-         * Èç¹ûÄãÏ£Íû¡°ÇĞ»ØÎ»ÖÃ±£³ÖÊ±£¬°Ñµ±Ç°Î»ÖÃµ±×÷ĞÂÔ­µã¡±£¬
-         * °ÑÏÂÃæÈıĞĞÈ¡Ïû×¢ÊÍ¼´¿É£º
+         * ï¿½ï¿½ï¿½ï¿½ï¿½Ï£ï¿½ï¿½ï¿½ï¿½ï¿½Ğ»ï¿½Î»ï¿½Ã±ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½Ñµï¿½Ç°Î»ï¿½Ãµï¿½ï¿½ï¿½ï¿½ï¿½Ô­ï¿½ã¡±ï¿½ï¿½
+         * ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½×¢ï¿½Í¼ï¿½ï¿½É£ï¿½
          */
          pos_L   = 0.0f;
          pos_R   = 0.0f;
@@ -134,12 +199,12 @@ Balance_Mode_t Balance_GetMode(void)
 }
 
 /* =============================================================
- * Î»ÖÃ»·£¨Íâ»·£©¡ª¡ª Ã¿ 20ms
+ * Î»ï¿½Ã»ï¿½ï¿½ï¿½ï¿½â»·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ã¿ 20ms
  *
- * 1. ÀÛ»ıÎ»ÖÃ£¨´øËÀÇø£¬ÒÖÖÆ¾²Ö¹ÔëÉù£©
- * 2. Î»ÖÃ PID£ºÄ¿±êÊÇ»Øµ½Ô­µã
- * 3. ¿¹»ı·Ö±¥ºÍ£ºÊä³ö±¥ºÍÊ±Çå»ı·Ö
- * 4. Êä³ö×÷ÎªËÙ¶È»·µÄ¡°ËÙ¶ÈÄ¿±ê¡±
+ * 1. ï¿½Û»ï¿½Î»ï¿½Ã£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ¾ï¿½Ö¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+ * 2. Î»ï¿½ï¿½ PIDï¿½ï¿½Ä¿ï¿½ï¿½ï¿½Ç»Øµï¿½Ô­ï¿½ï¿½
+ * 3. ï¿½ï¿½ï¿½ï¿½ï¿½Ö±ï¿½ï¿½Í£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½
+ * 4. ï¿½ï¿½ï¿½ï¿½ï¿½Îªï¿½Ù¶È»ï¿½ï¿½Ä¡ï¿½ï¿½Ù¶ï¿½Ä¿ï¿½ê¡±
  * ============================================================= */
 static void Balance_PosLoop(float dt)
 {
@@ -147,7 +212,7 @@ static void Balance_PosLoop(float dt)
     float vL = speed_L;
     float vR = speed_R;
 
-    /* ¡ï ËÀÇø³ÙÖÍ£º½øÈëÓÃ 0.02£¬³öÀ´ÓÃ 0.025 */
+    /* ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 0.02ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 0.025 */
     const float dz_in  = BAL_SPD_DEADBAND;         /* 0.02 */
     const float dz_out = BAL_SPD_DEADBAND * 1.25f; /* 0.025 */
 
@@ -182,19 +247,19 @@ static void Balance_PosLoop(float dt)
 }
 
 /* =============================================================
- * ËÙ¶È»·£¨ÖĞ»·£©¡ª¡ª Ã¿ 20ms
+ * ï¿½Ù¶È»ï¿½ï¿½ï¿½ï¿½Ğ»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ã¿ 20ms
  *
- * Ä¿±êËÙ¶ÈÀ´×ÔÎ»ÖÃ»·Êä³ö£¬·´À¡Êµ¼ÊÆ½¾ùËÙ¶È
- * Êä³öÊÇ¡°Çã½ÇĞŞÕıÁ¿¡±£¬µş¼Ó»úĞµÖĞÖµºó¸ø½Ç¶È»·
+ * Ä¿ï¿½ï¿½ï¿½Ù¶ï¿½ï¿½ï¿½ï¿½ï¿½Î»ï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Êµï¿½ï¿½Æ½ï¿½ï¿½ï¿½Ù¶ï¿½
+ * ï¿½ï¿½ï¿½ï¿½Ç¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó»ï¿½Ğµï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½Ç¶È»ï¿½
  * ============================================================= */
 static void Balance_SpeedLoop(float dt)
 {
     float avg_speed = (speed_L + speed_R) / 2.0f;
-    bal_avg_speed = avg_speed;   /* ¡ï Êä³öµ½È«¾Ö */
+    bal_avg_speed = avg_speed;   /* ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½È«ï¿½ï¿½ */
 
     PID_SetTarget(&speed_pid, bal_v_target);
     float correction = - PID_Calc(&speed_pid, avg_speed, dt);
-    bal_correction = correction;  /* ¡ï Êä³öµ½È«¾Ö */
+    bal_correction = correction;  /* ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½È«ï¿½ï¿½ */
 
     if (correction > BAL_ANGLE_TARGET_MAX) correction = BAL_ANGLE_TARGET_MAX;
     if (correction < BAL_ANGLE_TARGET_MIN) correction = BAL_ANGLE_TARGET_MIN;
@@ -209,9 +274,9 @@ static void Balance_SpeedLoop(float dt)
 }
 
 /* =============================================================
- * ½Ç¶È»·£¨ÄÚ»·£©¡ª¡ª Ã¿ 5ms
+ * ï¿½Ç¶È»ï¿½ï¿½ï¿½ï¿½Ú»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Ã¿ 5ms
  *
- * output = Kp * err + Ki * ¡Òerr + Kd_gain * gy
+ * output = Kp * err + Ki * ï¿½ï¿½err + Kd_gain * gy
  * ============================================================= */
 static void Balance_AngleLoop(float dt)
 {
@@ -220,19 +285,19 @@ static void Balance_AngleLoop(float dt)
 
     float err = angle_pid.target - theta;
 
-    /* »ı·ÖÀÛ¼Ó */
+    /* ï¿½ï¿½ï¿½ï¿½ï¿½Û¼ï¿½ */
     angle_pid.integral += err * dt;
     if (angle_pid.integral > angle_pid.integral_max)
         angle_pid.integral = angle_pid.integral_max;
     if (angle_pid.integral < angle_pid.integral_min)
         angle_pid.integral = angle_pid.integral_min;
 
-    /* ½Ç¶È»·Êä³ö */
+    /* ï¿½Ç¶È»ï¿½ï¿½ï¿½ï¿½ */
     float out = angle_pid.Kp * err
               + angle_pid.Ki * angle_pid.integral
               - BAL_ANGLE_KD_GAIN * theta_d;
 
-    /* Êä³öÏŞ·ù */
+    /* ï¿½ï¿½ï¿½ï¿½Ş·ï¿½ */
     if (out > angle_pid.out_max) out = angle_pid.out_max;
     if (out < angle_pid.out_min) out = angle_pid.out_min;
 
@@ -240,26 +305,37 @@ static void Balance_AngleLoop(float dt)
     angle_pid.last_err = err;
     angle_pid.output   = out;
 
-    bal_pwm_L = out;
-    bal_pwm_R = out;
+    /* â˜… åŠ è½¬å‘å·®é€Ÿï¼šå·¦è½® +tfï¼Œå³è½® -tfï¼Œä¸­å¿ƒä¸å˜ â†’ åŸåœ°è½¬ */
+    {
+        float pwm_L = out + bal_rmt_tf;
+        float pwm_R = out - bal_rmt_tf;
 
-    MG513_SetSpeed(LEFT_MOTOR_ID,  (int16_t)-out);
-    MG513_SetSpeed(RIGHT_MOTOR_ID, (int16_t)-out);
+        if (pwm_L > BAL_OUT_MAX) { pwm_L = BAL_OUT_MAX; }
+        if (pwm_L < BAL_OUT_MIN) { pwm_L = BAL_OUT_MIN; }
+        if (pwm_R > BAL_OUT_MAX) { pwm_R = BAL_OUT_MAX; }
+        if (pwm_R < BAL_OUT_MIN) { pwm_R = BAL_OUT_MIN; }
+
+        bal_pwm_L = pwm_L;
+        bal_pwm_R = pwm_R;
+
+        MG513_SetSpeed(LEFT_MOTOR_ID,  (int16_t)-pwm_L);
+        MG513_SetSpeed(RIGHT_MOTOR_ID, (int16_t)-pwm_R);
+    }
 }
 
 /* =============================================================
- * Ö÷Èë¿Ú£ºTIM6 1ms ÖĞ¶ÏÀïµ÷ÓÃ
- * ·ÖÆµ³öÈı¸ö»·µÄÖÜÆÚ
+ * ï¿½ï¿½ï¿½ï¿½Ú£ï¿½TIM6 1ms ï¿½Ğ¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+ * ï¿½ï¿½Æµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
  * ============================================================= */
 void Balance_Update(void)
 {
-    /* ---------- Î´Ê¹ÄÜ£ºµÈ´ı±»·öÎÈºó×Ô¶¯ÖØÆô ---------- */
+    /* ---------- Î´Ê¹ï¿½Ü£ï¿½ï¿½È´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Èºï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½ï¿½ ---------- */
     if (!bal_enabled)
     {
         if (fabsf(pitch) < 15.0f && fabsf(gy) < 30.0f)
         {
             bal_idle_cnt++;
-            if (bal_idle_cnt >= 500)   /* ÎÈ¶¨ 500ms */
+            if (bal_idle_cnt >= 500)   /* ï¿½È¶ï¿½ 500ms */
             {
                 Balance_Init();
             }
@@ -271,19 +347,22 @@ void Balance_Update(void)
         return;
     }
 
-    /* ---------- ÒÑÊ¹ÄÜ£ºÕı³£¿ØÖÆ ---------- */
+    /* ---------- ï¿½ï¿½Ê¹ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ---------- */
     bal_tick_cnt++;
 
-    /* Ê§ÎÈ±£»¤ */
+    /* é¥æ§æ–œå¡ + æ–­é“¾ä¿æŠ¤ï¼ˆæ¯ 1msï¼‰ */
+    Balance_RemoteRamp();
+
+    /* Ê§ï¿½È±ï¿½ï¿½ï¿½ */
     if (fabsf(pitch) > BAL_FALL_ANGLE)
     {
         Balance_Stop();
         return;
     }
 
-    /* Î»ÖÃ»·£ºÃ¿ 20ms
-     * Ö»ÓĞÎ»ÖÃ±£³ÖÄ£Ê½²ÅÔËĞĞÎ»ÖÃ»·¡£
-     * ×ÔÓÉÆ½ºâÄ£Ê½ÏÂÎ»ÖÃ»·ÅÔÂ·£¬ËÙ¶ÈÄ¿±ê¹Ì¶¨ 0¡£
+    /* Î»ï¿½Ã»ï¿½ï¿½ï¿½Ã¿ 20ms
+     * Ö»ï¿½ï¿½Î»ï¿½Ã±ï¿½ï¿½ï¿½Ä£Ê½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î»ï¿½Ã»ï¿½ï¿½ï¿½
+     * ï¿½ï¿½ï¿½ï¿½Æ½ï¿½ï¿½Ä£Ê½ï¿½ï¿½Î»ï¿½Ã»ï¿½ï¿½ï¿½Â·ï¿½ï¿½ï¿½Ù¶ï¿½Ä¿ï¿½ï¿½Ì¶ï¿½ 0ï¿½ï¿½
      */
     if (bal_mode == BAL_MODE_POS_HOLD)
     {
@@ -294,16 +373,17 @@ void Balance_Update(void)
     }
     else /* BAL_MODE_FREE */
     {
-        bal_v_target = 0.0f;
+        /* â˜… è‡ªç”±å¹³è¡¡æ¨¡å¼ï¼šé€Ÿåº¦ç›®æ ‡ç”±é¥æ§å™¨ç»™å‡ºï¼ˆæ–­é“¾æ—¶ä¸º 0ï¼‰*/
+        bal_v_target = bal_rmt_vf;
     }
 
-    /* ËÙ¶È»·£ºÃ¿ 20ms */
+    /* ï¿½Ù¶È»ï¿½ï¿½ï¿½Ã¿ 20ms */
     if ((bal_tick_cnt % BAL_SPEED_LOOP_MS) == 0)
     {
         Balance_SpeedLoop((float)BAL_SPEED_LOOP_MS * 0.001f);
     }
 
-    /* ½Ç¶È»·£ºÃ¿ 5ms */
+    /* ï¿½Ç¶È»ï¿½ï¿½ï¿½Ã¿ 5ms */
     if ((bal_tick_cnt % BAL_ANGLE_LOOP_MS) == 0)
     {
         Balance_AngleLoop((float)BAL_ANGLE_LOOP_MS * 0.001f);
