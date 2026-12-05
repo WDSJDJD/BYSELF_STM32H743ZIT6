@@ -83,7 +83,7 @@ void Balance_Stop(void);
  *
  *  通道映射：
  *      前进后退 : 摇杆 1 的 Y 轴（-100 ~ +100）
- *      左右转向 : 摇杆 1 的 X 轴（-100 ~ +100）
+ *      左右转向 : 摇杆 2 的 X 轴（-100 ~ +100）
  *
  *  安全设计：
  *      1. 断链保护：超过 BAL_REMOTE_TIMEOUT_MS 没收到新指令 → 目标自动归零
@@ -98,7 +98,7 @@ void Balance_Stop(void);
 #define BAL_REMOTE_V_RAMP        0.02f   /* 速度斜坡系数（约 50ms 时间常数）*/
 #define BAL_REMOTE_T_RAMP        0.05f   /* 转向斜坡系数（约 20ms）*/
 #define BAL_REMOTE_INVERT_V      0       /* 前后方向反了就改 1 */
-#define BAL_REMOTE_INVERT_TURN   0       /* 转向反了就改 1 */
+#define BAL_REMOTE_INVERT_TURN   1       /* 转向反了就改 1 */
 
 /* 每 10~20ms 调一次：v = 前进后退(-100~100)，turn = 转向(-100~100) */
 void Balance_SetRemote(int16_t v, int16_t turn);

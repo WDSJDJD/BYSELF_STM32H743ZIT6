@@ -80,8 +80,9 @@ int main(void)
                joy1_x → 左右转向（-100~100）
                断链时 Balance 内部会自动归零（1 秒超时）*/
             if (app_comms_is_ok()) {
+                /* 摇杆1 = 前后，摇杆2 = 左右 */
                 Balance_SetRemote((int16_t)g_app.joy1_y,
-                                  (int16_t)g_app.joy1_x);
+                                  (int16_t)g_app.joy2_x);
             } else {
                 Balance_RemoteRelease();
             }
