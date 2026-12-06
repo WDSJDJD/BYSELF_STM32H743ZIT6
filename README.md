@@ -1,4 +1,4 @@
-# BYSELF_STM32H743ZIT6
+# STM32H743_BalanceRobot
 
 STM32H743ZIT6 自平衡小车（被控端），并作为 LoRa 遥控链路的接收端。
 
@@ -56,7 +56,7 @@ MDK-ARM/             Keil 工程（只提交 .uvprojx）
 
 ## 编译
 
-用 Keil MDK（AC6）打开 `MDK-ARM/BYSELF_STM32H743ZIT6.uvprojx`，F7 编译。
+用 Keil MDK（AC6）打开 `MDK-ARM/STM32H743_BalanceRobot.uvprojx`，F7 编译。
 
 串口输出（115200）：
 
